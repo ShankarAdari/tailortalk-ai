@@ -4,36 +4,55 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TailorTalk AI | Google Drive</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Elegant Serif Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js for 3D Background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
     <style>
         :root {
-            --bg-color: #0f172a;
-            --glass-bg: rgba(30, 41, 59, 0.7);
-            --glass-border: rgba(255, 255, 255, 0.1);
-            --primary: #3b82f6;
-            --primary-hover: #2563eb;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --accent: #8b5cf6;
+            --bg-color: #050505;
+            --glass-bg: rgba(20, 20, 25, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --primary: #c9a263; /* Elegant Gold */
+            --primary-hover: #e0b875;
+            --text-main: #fcfcfc;
+            --text-muted: #a1a1aa;
+            --accent: #8e7343;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Outfit', sans-serif;
+            /* Default body font: Lora */
+            font-family: 'Lora', serif;
         }
 
         body {
             background-color: var(--bg-color);
-            background-image: radial-gradient(circle at top right, rgba(59, 130, 246, 0.15), transparent 40%),
-                              radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.15), transparent 40%);
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 3D Canvas Background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        h1, h2, h3, .logo {
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 0.5px;
         }
 
         /* Navbar */
@@ -42,8 +61,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: var(--glass-bg);
-            backdrop-filter: blur(12px);
+            background: rgba(10, 10, 10, 0.6);
+            backdrop-filter: blur(20px);
             border-bottom: 1px solid var(--glass-border);
             position: sticky;
             top: 0;
@@ -51,14 +70,14 @@
         }
 
         .logo {
-            font-size: 1.5rem;
-            font-weight: 800;
-            background: linear-gradient(to right, var(--primary), var(--accent));
+            font-size: 1.6rem;
+            font-weight: 600;
+            background: linear-gradient(to right, var(--primary), #ffffff);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.75rem;
         }
 
         .status-indicator {
@@ -68,9 +87,10 @@
             font-size: 0.9rem;
             color: var(--text-muted);
             padding: 0.5rem 1rem;
-            background: rgba(0, 0, 0, 0.2);
+            background: rgba(0, 0, 0, 0.3);
             border-radius: 20px;
             border: 1px solid var(--glass-border);
+            font-family: 'Lora', serif;
         }
 
         .status-dot {
@@ -101,9 +121,9 @@
         .sidebar {
             width: 320px;
             background: var(--glass-bg);
-            backdrop-filter: blur(16px);
+            backdrop-filter: blur(20px);
             border: 1px solid var(--glass-border);
-            border-radius: 24px;
+            border-radius: 12px;
             padding: 1.5rem;
             display: flex;
             flex-direction: column;
@@ -111,13 +131,14 @@
             height: calc(100vh - 120px);
             position: sticky;
             top: 100px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
         }
 
         .sidebar h3 {
-            font-size: 1.1rem;
-            font-weight: 600;
+            font-size: 1.2rem;
+            font-weight: 500;
             margin-bottom: 0.5rem;
-            color: var(--text-main);
+            color: var(--primary);
         }
 
         .form-group {
@@ -129,51 +150,46 @@
         .form-group label {
             font-size: 0.85rem;
             color: var(--text-muted);
+            font-style: italic;
         }
 
         input[type="text"], input[type="password"] {
-            background: rgba(0, 0, 0, 0.2);
+            background: rgba(0, 0, 0, 0.4);
             border: 1px solid var(--glass-border);
             color: white;
             padding: 0.75rem 1rem;
-            border-radius: 12px;
-            font-size: 0.9rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
             outline: none;
             transition: all 0.3s;
         }
 
         input[type="text"]:focus, input[type="password"]:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+            box-shadow: 0 0 0 1px var(--primary);
         }
 
         .btn {
-            background: var(--primary);
-            color: white;
-            border: none;
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
             padding: 0.75rem 1.5rem;
-            border-radius: 12px;
-            font-weight: 600;
+            border-radius: 8px;
+            font-weight: 500;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.4s ease;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
         }
 
         .btn:hover {
-            background: var(--primary-hover);
-            transform: translateY(-2px);
-        }
-
-        .btn-outline {
-            background: transparent;
-            border: 1px solid var(--glass-border);
-        }
-
-        .btn-outline:hover {
-            background: rgba(255, 255, 255, 0.05);
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 15px rgba(201, 162, 99, 0.4);
         }
 
         .file-upload {
@@ -194,11 +210,11 @@
 
         .upload-label {
             display: block;
-            background: rgba(0, 0, 0, 0.2);
+            background: rgba(0, 0, 0, 0.3);
             border: 1px dashed var(--glass-border);
             padding: 1.5rem;
             text-align: center;
-            border-radius: 12px;
+            border-radius: 8px;
             color: var(--text-muted);
             font-size: 0.9rem;
             transition: all 0.3s;
@@ -215,11 +231,12 @@
             display: flex;
             flex-direction: column;
             background: var(--glass-bg);
-            backdrop-filter: blur(16px);
+            backdrop-filter: blur(20px);
             border: 1px solid var(--glass-border);
-            border-radius: 24px;
+            border-radius: 12px;
             overflow: hidden;
             height: calc(100vh - 120px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
         }
 
         .chat-messages {
@@ -233,7 +250,7 @@
 
         .message {
             display: flex;
-            gap: 1rem;
+            gap: 1.5rem;
             max-width: 85%;
         }
 
@@ -243,92 +260,107 @@
         }
 
         .avatar {
-            width: 40px;
-            height: 40px;
+            width: 45px;
+            height: 45px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.2rem;
             flex-shrink: 0;
+            border: 1px solid var(--glass-border);
         }
 
         .message.user .avatar {
-            background: linear-gradient(135deg, var(--primary), var(--accent));
+            background: rgba(201, 162, 99, 0.1);
+            color: var(--primary);
+            border-color: rgba(201, 162, 99, 0.3);
         }
 
         .message.ai .avatar {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
         }
 
         .message-content {
-            background: rgba(0, 0, 0, 0.2);
-            padding: 1rem 1.5rem;
-            border-radius: 18px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 1.25rem 1.5rem;
+            border-radius: 8px;
             border: 1px solid var(--glass-border);
-            line-height: 1.6;
-            font-size: 0.95rem;
+            line-height: 1.7;
+            font-size: 1rem;
         }
 
         .message.user .message-content {
-            background: rgba(59, 130, 246, 0.15);
-            border-color: rgba(59, 130, 246, 0.3);
-            border-top-right-radius: 4px;
-        }
-
-        .message.ai .message-content {
-            border-top-left-radius: 4px;
+            background: rgba(201, 162, 99, 0.05);
+            border-color: rgba(201, 162, 99, 0.2);
         }
 
         /* File Cards */
         .file-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
             gap: 1rem;
-            margin-top: 1rem;
+            margin-top: 1.5rem;
         }
 
         .file-card {
-            background: rgba(0, 0, 0, 0.3);
+            background: rgba(10, 10, 10, 0.6);
             border: 1px solid var(--glass-border);
-            border-radius: 12px;
-            padding: 1rem;
+            border-radius: 8px;
+            padding: 1.25rem;
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
-            transition: all 0.3s;
+            gap: 0.75rem;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .file-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
         }
 
         .file-card:hover {
             transform: translateY(-4px);
-            border-color: var(--primary);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            border-color: rgba(201, 162, 99, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+        
+        .file-card:hover::before {
+            opacity: 1;
         }
 
         .file-header {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 1rem;
         }
 
         .file-icon {
-            font-size: 1.5rem;
+            font-size: 1.8rem;
         }
 
         .file-name {
-            font-weight: 600;
-            font-size: 0.9rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: 500;
+            font-size: 1.05rem;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            color: var(--primary);
         }
 
         .file-meta {
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             color: var(--text-muted);
             display: flex;
             justify-content: space-between;
+            font-style: italic;
         }
 
         .file-actions {
@@ -339,24 +371,28 @@
 
         .file-btn {
             flex: 1;
-            padding: 0.4rem;
-            border-radius: 6px;
-            font-size: 0.8rem;
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
             text-align: center;
             text-decoration: none;
-            color: white;
-            background: rgba(255,255,255,0.1);
+            color: var(--text-main);
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
             transition: 0.3s;
+            font-family: 'Playfair Display', serif;
         }
 
         .file-btn:hover {
             background: var(--primary);
+            color: #000;
+            border-color: var(--primary);
         }
 
         /* Chat Input */
         .chat-input-container {
             padding: 1.5rem;
-            background: rgba(0, 0, 0, 0.2);
+            background: rgba(0, 0, 0, 0.4);
             border-top: 1px solid var(--glass-border);
         }
 
@@ -368,57 +404,76 @@
 
         .chat-input-wrapper input {
             flex: 1;
-            background: var(--bg-color);
+            background: rgba(10, 10, 10, 0.8);
             border: 1px solid var(--glass-border);
             padding: 1rem 1.5rem;
-            border-radius: 24px;
+            border-radius: 8px;
             color: white;
-            font-size: 1rem;
+            font-size: 1.05rem;
             outline: none;
             transition: all 0.3s;
         }
 
         .chat-input-wrapper input:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+            box-shadow: 0 0 15px rgba(201, 162, 99, 0.15);
         }
 
         .send-btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            width: 50px;
-            border-radius: 24px;
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            width: 55px;
+            border-radius: 8px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.2rem;
-            transition: all 0.3s;
+            transition: all 0.4s;
         }
 
         .send-btn:hover {
-            background: var(--primary-hover);
-            transform: scale(1.05);
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 15px rgba(201, 162, 99, 0.4);
         }
 
         .send-btn:disabled {
-            background: var(--glass-border);
+            border-color: var(--glass-border);
+            color: var(--glass-border);
+            background: transparent;
             cursor: not-allowed;
-            transform: none;
+            box-shadow: none;
         }
 
         .typing-indicator {
             display: none;
-            padding: 1rem;
-            font-size: 0.9rem;
-            color: var(--text-muted);
+            padding: 1rem 2rem;
+            font-size: 0.95rem;
+            color: var(--primary);
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.75rem;
+            font-style: italic;
         }
 
         .typing-indicator.active {
             display: flex;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(201, 162, 99, 0.3); 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(201, 162, 99, 0.6); 
         }
 
         @media (max-width: 900px) {
@@ -439,13 +494,16 @@
 </head>
 <body>
 
+    <!-- Three.js Background Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
     <nav>
         <div class="logo">
-            <i class="fa-brands fa-google-drive"></i> TailorTalk AI
+            <i class="fa-brands fa-google-drive"></i> TailorTalk
         </div>
         <div class="status-indicator" id="server-status">
             <div class="status-dot" id="status-dot"></div>
-            <span id="status-text">Backend Disconnected</span>
+            <span id="status-text">Disconnected</span>
         </div>
     </nav>
 
@@ -465,18 +523,18 @@
 
             <hr style="border: 0; height: 1px; background: var(--glass-border); margin: 0.5rem 0;">
 
-            <h3><i class="fa-solid fa-cloud-arrow-up"></i> Drive Credentials</h3>
+            <h3><i class="fa-solid fa-cloud-arrow-up"></i> Credentials</h3>
             <div class="file-upload">
                 <label class="upload-label" id="upload-label">
-                    <i class="fa-solid fa-file-json" style="font-size: 2rem; margin-bottom: 0.5rem; color: var(--accent)"></i><br>
+                    <i class="fa-solid fa-file-signature" style="font-size: 2rem; margin-bottom: 0.75rem; color: var(--primary)"></i><br>
                     Select <b>service_account.json</b><br>
                     <span style="font-size: 0.8rem">Click to browse</span>
                 </label>
                 <input type="file" id="creds-file" accept=".json" onchange="uploadCredentials(this)">
             </div>
             
-            <div id="upload-msg" style="font-size: 0.8rem; color: #10b981; display: none; text-align: center;">
-                Credentials uploaded successfully!
+            <div id="upload-msg" style="font-size: 0.85rem; color: #10b981; display: none; text-align: center; font-style: italic;">
+                Credentials uploaded successfully.
             </div>
         </div>
 
@@ -486,31 +544,138 @@
                 <div class="message ai">
                     <div class="avatar"><i class="fa-solid fa-robot"></i></div>
                     <div class="message-content">
-                        Hello! I'm TailorTalk AI. How can I help you search your Google Drive today? 
-                        Try asking for "PDF reports from last week" or "Invoices".
+                        Greetings. I am TailorTalk, your executive Google Drive assistant. How might I assist you in locating your documents today?
                     </div>
                 </div>
             </div>
             
             <div class="typing-indicator" id="typing-indicator">
-                <i class="fa-solid fa-circle-notch fa-spin"></i> Agent is thinking and searching Drive...
+                <i class="fa-solid fa-circle-notch fa-spin"></i> Analyzing archives...
             </div>
 
             <div class="chat-input-container">
                 <form class="chat-input-wrapper" id="chat-form" onsubmit="sendMessage(event)">
-                    <input type="text" id="chat-input" placeholder="Search your Google Drive naturally..." autocomplete="off">
+                    <input type="text" id="chat-input" placeholder="Search your archives naturally..." autocomplete="off">
                     <button type="submit" class="send-btn" id="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
                 </form>
             </div>
         </div>
     </div>
 
+    <!-- Three.js Setup -->
     <script>
-        // API Base URL - points to local server (or remote if changed)
+        // Setup Three.js Scene
+        const canvas = document.getElementById('bg-canvas');
+        const scene = new THREE.Scene();
+        
+        // Add subtle fog for depth
+        scene.fog = new THREE.FogExp2(0x050505, 0.0015);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        
+        // Elegant Abstract Object (Icosahedron with wireframe)
+        const geometry = new THREE.IcosahedronGeometry(12, 1);
+        
+        // Material 1: Solid inner core
+        const coreMaterial = new THREE.MeshPhongMaterial({
+            color: 0x111111,
+            emissive: 0x050505,
+            shininess: 100,
+            flatShading: true
+        });
+        
+        // Material 2: Golden wireframe outer shell
+        const wireMaterial = new THREE.MeshBasicMaterial({
+            color: 0xc9a263,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.15
+        });
+
+        const core = new THREE.Mesh(geometry, coreMaterial);
+        const wireframe = new THREE.Mesh(geometry, wireMaterial);
+        wireframe.scale.set(1.02, 1.02, 1.02); // Slightly larger than core
+
+        const group = new THREE.Group();
+        group.add(core);
+        group.add(wireframe);
+        scene.add(group);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+
+        const pointLight1 = new THREE.PointLight(0xc9a263, 2, 100);
+        pointLight1.position.set(20, 20, 20);
+        scene.add(pointLight1);
+
+        const pointLight2 = new THREE.PointLight(0x8e7343, 1, 100);
+        pointLight2.position.set(-20, -20, 10);
+        scene.add(pointLight2);
+
+        camera.position.z = 30;
+
+        // Mouse interaction
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - windowHalfX);
+            mouseY = (event.clientY - windowHalfY);
+        });
+
+        // Animation Loop
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const elapsedTime = clock.getElapsedTime();
+
+            // Smooth mouse follow
+            targetX = mouseX * 0.001;
+            targetY = mouseY * 0.001;
+            
+            group.rotation.y += 0.05 * (targetX - group.rotation.y);
+            group.rotation.x += 0.05 * (targetY - group.rotation.x);
+
+            // Constant slow rotation
+            group.rotation.z += 0.001;
+            core.rotation.y += 0.002;
+            wireframe.rotation.x -= 0.001;
+            
+            // Gentle floating
+            group.position.y = Math.sin(elapsedTime * 0.5) * 1.5;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // Handle Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+
+    <!-- App Logic -->
+    <script>
+        // API Base URL
         const API_URL = 'http://localhost:8000';
         let sessionId = null;
 
-        // Check health on load
+        // Check health
         async function checkHealth() {
             try {
                 const res = await fetch(`${API_URL}/health`);
@@ -539,7 +704,7 @@
                     body: JSON.stringify({ gemini_api_key: key })
                 });
                 if(res.ok) {
-                    btn.innerHTML = '<i class="fa-solid fa-check"></i> Saved!';
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> Configuration Saved';
                     setTimeout(() => btn.innerHTML = '<i class="fa-solid fa-save"></i> Save Settings', 2000);
                 }
             } catch (err) {
@@ -554,7 +719,7 @@
             const file = input.files[0];
             
             const label = document.getElementById('upload-label');
-            label.innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 0.5rem"></i><br>Uploading...`;
+            label.innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 0.75rem"></i><br>Processing...`;
             
             const formData = new FormData();
             formData.append('file', file);
@@ -565,11 +730,11 @@
                     body: formData
                 });
                 if(res.ok) {
-                    label.innerHTML = `<i class="fa-solid fa-check" style="font-size: 2rem; margin-bottom: 0.5rem; color: #10b981"></i><br>${file.name}`;
+                    label.innerHTML = `<i class="fa-solid fa-check" style="font-size: 2rem; margin-bottom: 0.75rem; color: #10b981"></i><br>${file.name}`;
                     document.getElementById('upload-msg').style.display = 'block';
                 }
             } catch (err) {
-                label.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="font-size: 2rem; margin-bottom: 0.5rem; color: #ef4444"></i><br>Upload Failed`;
+                label.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="font-size: 2rem; margin-bottom: 0.75rem; color: #ef4444"></i><br>Authentication Failed`;
             }
         }
 
@@ -602,8 +767,8 @@
                                 <span>${f.modifiedTime ? f.modifiedTime.substring(0, 10) : ''}</span>
                             </div>
                             <div class="file-actions">
-                                ${f.preview_url ? `<a href="${f.preview_url}" target="_blank" class="file-btn"><i class="fa-regular fa-eye"></i> View</a>` : ''}
-                                ${f.download_url ? `<a href="${f.download_url}" target="_blank" class="file-btn"><i class="fa-solid fa-download"></i> Download</a>` : ''}
+                                ${f.preview_url ? `<a href="${f.preview_url}" target="_blank" class="file-btn"><i class="fa-regular fa-eye"></i> Preview</a>` : ''}
+                                ${f.download_url ? `<a href="${f.download_url}" target="_blank" class="file-btn"><i class="fa-solid fa-download"></i> Retrieve</a>` : ''}
                             </div>
                         </div>
                     `;
@@ -648,13 +813,13 @@
                 
                 let reply = data.message;
                 if (data.demo_mode) {
-                    reply = "*(Demo Mode Active - Upload service_account.json for real data)*<br><br>" + reply;
+                    reply = "<i style='color: var(--primary); font-size: 0.9em'>(Viewing Sample Archives - Upload credentials for live access)</i><br><br>" + reply;
                 }
                 
                 appendMessage('ai', reply, data.files);
                 
             } catch (err) {
-                appendMessage('ai', "❌ Failed to connect to the backend server. Make sure it is running on port 8000.");
+                appendMessage('ai', "❌ Communication link severed. Ensure the local backend server is running.");
             } finally {
                 document.getElementById('typing-indicator').classList.remove('active');
                 document.getElementById('send-btn').disabled = false;
