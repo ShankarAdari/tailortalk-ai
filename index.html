@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TailorTalk AI | Google Drive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #8b5cf6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at top right, rgba(59, 130, 246, 0.15), transparent 40%),
+                              radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.15), transparent 40%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        nav {
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ef4444;
+        }
+        
+        .status-dot.online {
+            background-color: #10b981;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+            flex: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 2rem;
+            gap: 2rem;
+        }
+
+        /* Sidebar Settings */
+        .sidebar {
+            width: 320px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            height: calc(100vh - 120px);
+            position: sticky;
+            top: 100px;
+        }
+
+        .sidebar h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        input[type="text"], input[type="password"] {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .file-upload {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            font-size: 100px;
+            opacity: 0;
+            right: 0;
+            top: 0;
+            cursor: pointer;
+        }
+
+        .upload-label {
+            display: block;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px dashed var(--glass-border);
+            padding: 1.5rem;
+            text-align: center;
+            border-radius: 12px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .file-upload:hover .upload-label {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Chat Area */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            overflow: hidden;
+            height: calc(100vh - 120px);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .message {
+            display: flex;
+            gap: 1rem;
+            max-width: 85%;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .message.user .avatar {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+        }
+
+        .message.ai .avatar {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+        }
+
+        .message-content {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem 1.5rem;
+            border-radius: 18px;
+            border: 1px solid var(--glass-border);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .message.user .message-content {
+            background: rgba(59, 130, 246, 0.15);
+            border-color: rgba(59, 130, 246, 0.3);
+            border-top-right-radius: 4px;
+        }
+
+        .message.ai .message-content {
+            border-top-left-radius: 4px;
+        }
+
+        /* File Cards */
+        .file-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .file-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .file-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .file-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .file-icon {
+            font-size: 1.5rem;
+        }
+
+        .file-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .file-btn {
+            flex: 1;
+            padding: 0.4rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            text-align: center;
+            text-decoration: none;
+            color: white;
+            background: rgba(255,255,255,0.1);
+            transition: 0.3s;
+        }
+
+        .file-btn:hover {
+            background: var(--primary);
+        }
+
+        /* Chat Input */
+        .chat-input-container {
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 1rem;
+            position: relative;
+        }
+
+        .chat-input-wrapper input {
+            flex: 1;
+            background: var(--bg-color);
+            border: 1px solid var(--glass-border);
+            padding: 1rem 1.5rem;
+            border-radius: 24px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .chat-input-wrapper input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .send-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 50px;
+            border-radius: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .send-btn:hover {
+            background: var(--primary-hover);
+            transform: scale(1.05);
+        }
+
+        .send-btn:disabled {
+            background: var(--glass-border);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                top: 0;
+            }
+            .chat-container {
+                height: 600px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">
+            <i class="fa-brands fa-google-drive"></i> TailorTalk AI
+        </div>
+        <div class="status-indicator" id="server-status">
+            <div class="status-dot" id="status-dot"></div>
+            <span id="status-text">Backend Disconnected</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Settings Sidebar -->
+        <div class="sidebar">
+            <h3><i class="fa-solid fa-gear"></i> Configuration</h3>
+            
+            <div class="form-group">
+                <label>Gemini API Key</label>
+                <input type="password" id="gemini-key" placeholder="AIzaSy...">
+            </div>
+            
+            <button class="btn" onclick="saveConfig()">
+                <i class="fa-solid fa-save"></i> Save Settings
+            </button>
+
+            <hr style="border: 0; height: 1px; background: var(--glass-border); margin: 0.5rem 0;">
+
+            <h3><i class="fa-solid fa-cloud-arrow-up"></i> Drive Credentials</h3>
+            <div class="file-upload">
+                <label class="upload-label" id="upload-label">
+                    <i class="fa-solid fa-file-json" style="font-size: 2rem; margin-bottom: 0.5rem; color: var(--accent)"></i><br>
+                    Select <b>service_account.json</b><br>
+                    <span style="font-size: 0.8rem">Click to browse</span>
+                </label>
+                <input type="file" id="creds-file" accept=".json" onchange="uploadCredentials(this)">
+            </div>
+            
+            <div id="upload-msg" style="font-size: 0.8rem; color: #10b981; display: none; text-align: center;">
+                Credentials uploaded successfully!
+            </div>
+        </div>
+
+        <!-- Chat Interface -->
+        <div class="chat-container">
+            <div class="chat-messages" id="chat-messages">
+                <div class="message ai">
+                    <div class="avatar"><i class="fa-solid fa-robot"></i></div>
+                    <div class="message-content">
+                        Hello! I'm TailorTalk AI. How can I help you search your Google Drive today? 
+                        Try asking for "PDF reports from last week" or "Invoices".
+                    </div>
+                </div>
+            </div>
+            
+            <div class="typing-indicator" id="typing-indicator">
+                <i class="fa-solid fa-circle-notch fa-spin"></i> Agent is thinking and searching Drive...
+            </div>
+
+            <div class="chat-input-container">
+                <form class="chat-input-wrapper" id="chat-form" onsubmit="sendMessage(event)">
+                    <input type="text" id="chat-input" placeholder="Search your Google Drive naturally..." autocomplete="off">
+                    <button type="submit" class="send-btn" id="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL - points to local server (or remote if changed)
+        const API_URL = 'http://localhost:8000';
+        let sessionId = null;
+
+        // Check health on load
+        async function checkHealth() {
+            try {
+                const res = await fetch(`${API_URL}/health`);
+                if (res.ok) {
+                    document.getElementById('status-dot').classList.add('online');
+                    document.getElementById('status-text').innerText = 'Backend Connected';
+                }
+            } catch (err) {
+                console.error("Backend offline", err);
+            }
+        }
+        checkHealth();
+
+        // Save LLM Config
+        async function saveConfig() {
+            const key = document.getElementById('gemini-key').value;
+            if (!key) return;
+            
+            const btn = event.currentTarget;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+            
+            try {
+                const res = await fetch(`${API_URL}/configure`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ gemini_api_key: key })
+                });
+                if(res.ok) {
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> Saved!';
+                    setTimeout(() => btn.innerHTML = '<i class="fa-solid fa-save"></i> Save Settings', 2000);
+                }
+            } catch (err) {
+                alert("Failed to connect to backend");
+                btn.innerHTML = '<i class="fa-solid fa-save"></i> Save Settings';
+            }
+        }
+
+        // Upload JSON Credentials
+        async function uploadCredentials(input) {
+            if (!input.files || input.files.length === 0) return;
+            const file = input.files[0];
+            
+            const label = document.getElementById('upload-label');
+            label.innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 0.5rem"></i><br>Uploading...`;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const res = await fetch(`${API_URL}/upload-credentials`, {
+                    method: 'POST',
+                    body: formData
+                });
+                if(res.ok) {
+                    label.innerHTML = `<i class="fa-solid fa-check" style="font-size: 2rem; margin-bottom: 0.5rem; color: #10b981"></i><br>${file.name}`;
+                    document.getElementById('upload-msg').style.display = 'block';
+                }
+            } catch (err) {
+                label.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="font-size: 2rem; margin-bottom: 0.5rem; color: #ef4444"></i><br>Upload Failed`;
+            }
+        }
+
+        // Add message to chat UI
+        function appendMessage(role, content, files = []) {
+            const msgs = document.getElementById('chat-messages');
+            
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${role}`;
+            
+            const avatar = role === 'user' 
+                ? `<div class="avatar"><i class="fa-regular fa-user"></i></div>`
+                : `<div class="avatar"><i class="fa-solid fa-robot"></i></div>`;
+            
+            // Format text
+            let formattedContent = content.replace(/\n/g, '<br>');
+            
+            let filesHtml = '';
+            if (files && files.length > 0) {
+                filesHtml = `<div class="file-grid">`;
+                files.forEach(f => {
+                    filesHtml += `
+                        <div class="file-card">
+                            <div class="file-header">
+                                <span class="file-icon">${f.icon || '📄'}</span>
+                                <span class="file-name" title="${f.name}">${f.name}</span>
+                            </div>
+                            <div class="file-meta">
+                                <span>${f.size_human || 'N/A'}</span>
+                                <span>${f.modifiedTime ? f.modifiedTime.substring(0, 10) : ''}</span>
+                            </div>
+                            <div class="file-actions">
+                                ${f.preview_url ? `<a href="${f.preview_url}" target="_blank" class="file-btn"><i class="fa-regular fa-eye"></i> View</a>` : ''}
+                                ${f.download_url ? `<a href="${f.download_url}" target="_blank" class="file-btn"><i class="fa-solid fa-download"></i> Download</a>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                filesHtml += `</div>`;
+            }
+
+            msgDiv.innerHTML = `
+                ${avatar}
+                <div class="message-content">
+                    ${formattedContent}
+                    ${filesHtml}
+                </div>
+            `;
+            
+            msgs.appendChild(msgDiv);
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+
+        // Send Chat
+        async function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            // UI updates
+            input.value = '';
+            document.getElementById('send-btn').disabled = true;
+            appendMessage('user', text);
+            document.getElementById('typing-indicator').classList.add('active');
+            
+            try {
+                const res = await fetch(`${API_URL}/chat`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ message: text, session_id: sessionId })
+                });
+                
+                const data = await res.json();
+                sessionId = data.session_id; // save session
+                
+                let reply = data.message;
+                if (data.demo_mode) {
+                    reply = "*(Demo Mode Active - Upload service_account.json for real data)*<br><br>" + reply;
+                }
+                
+                appendMessage('ai', reply, data.files);
+                
+            } catch (err) {
+                appendMessage('ai', "❌ Failed to connect to the backend server. Make sure it is running on port 8000.");
+            } finally {
+                document.getElementById('typing-indicator').classList.remove('active');
+                document.getElementById('send-btn').disabled = false;
+                document.getElementById('chat-input').focus();
+            }
+        }
+    </script>
+</body>
+</html>
