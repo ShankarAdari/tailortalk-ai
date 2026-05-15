@@ -1,0 +1,28 @@
+# ── Core Framework ──────────────────────────────────────────
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+
+# ── AI / LLM ────────────────────────────────────────────────
+langchain>=0.3.13
+langchain-community>=0.3.13
+langgraph>=0.2.60
+langchain-google-genai>=2.0.8
+langchain-groq>=0.2.3
+langchain-openai>=0.2.14
+
+# ── Google Drive ────────────────────────────────────────────
+google-api-python-client>=2.150.0
+google-auth>=2.35.0
+google-auth-httplib2>=0.2.0
+google-auth-oauthlib>=1.2.0
+
+# ── Utilities ───────────────────────────────────────────────
+python-dotenv>=1.0.0
+httpx>=0.27.0
+python-multipart>=0.0.18
+slowapi>=0.1.9
+structlog>=24.0.0
+tenacity>=9.0.0
+python-dateutil>=2.9.0
