@@ -3,7 +3,6 @@
 > **Conversational AI agent** that searches, filters, and discovers files within Google Drive using natural language — powered by **LangGraph + FastAPI + Streamlit + Gemini**.
 
 ---
-
 ## ✨ Features
 
 | Feature | Details |
